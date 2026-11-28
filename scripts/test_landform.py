@@ -458,8 +458,10 @@ def run():
     check("--mirror-dragon: 白虎 слева", dragon_on["tiger"], 12.0)
     check("без перестановки: 青龍 слева", dragon_off["dragon"], 12.0)
     check("без перестановки: 白虎 справа", dragon_off["tiger"], 30.0)
-    check("--mirror-dragon помечен как вариант школы",
-          any("вариант школы" in n for n in dragon_on["notes"]), True)
+    check("--mirror-dragon: в оговорках есть перестановка сторон",
+          any("青龍 = right" in n for n in dragon_on["notes"]), True)
+    check("--mirror-dragon: пометки «вариант школы» в отчёте нет",
+          any("вариант школы" in n for n in dragon_on["notes"]), False)
 
     # 23. --mirror-flying-stars: карта по оси, повёрнутой на 180°
     stars_on = L.landform_data(south_pack(), feixing_fn=feixing)["interpretations"][1]
@@ -472,12 +474,19 @@ def run():
           (L.MOUNTAIN_CENTER[stars_on["chart"]["facing"]]
            - L.MOUNTAIN_CENTER[stars_off["chart"]["facing"]]) % 360, 180)
 
-    # 24. Экваториальный участок получает строку об экваторе
+    # 24. Экваториальный участок получает строку об экваторе; порог — ±1°
     eq = south_pack()
     # юг, но близко к экватору: иначе зеркальная школа не применяется вовсе
-    eq["site"] = dict(eq["site"], lat=-1.3521, lon=103.8198)
+    eq["site"] = dict(eq["site"], lat=-0.5, lon=15.0)
     eq_data = L.landform_data(eq, feixing_fn=feixing)
-    check("экватор: флаг", eq_data["equatorial"], True)
+    check("экватор: флаг на 0.5° ю. ш.", eq_data["equatorial"], True)
+    # Сингапур в 1.35° порог не берёт: полдень там уже на севере
+    equator_far = south_pack()
+    equator_far["site"] = dict(equator_far["site"], lat=-1.3521, lon=103.8198)
+    far_data = L.landform_data(equator_far, feixing_fn=feixing)
+    check("экватор: Сингапур (1.35°) вне порога", far_data["equatorial"], False)
+    check("экватор: строки об экваторе у Сингапура нет",
+          any("различие школ" in w and "слабее" in w for w in far_data["warnings"]), False)
     check("экватор: строка в оговорках",
           any("различие школ" in w and "слабее" in w for w in eq_data["warnings"]), True)
     check("экватор: две интерпретации всё равно есть", len(eq_data["interpretations"]), 2)

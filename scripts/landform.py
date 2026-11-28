@@ -48,9 +48,10 @@ ELEMENTS_CLASSIC = {"north": "Вода (水)", "south": "Огонь (火)", "eas
                     "west": "Металл (金)"}
 ELEMENTS_MIRROR = {**ELEMENTS_CLASSIC, "north": "Огонь (火)", "south": "Вода (水)"}
 PREFERRED_FACING = {"classic": "юг", "mirror": "север"}
-# «Около экватора»: в пределах 10° солнце стоит почти над головой и бывает с обеих сторон —
+# «Около экватора»: в пределах 1° полуденное солнце делится пополам между сторонами —
 # различие школ для такого участка слабее, и об этом говорится отдельной строкой (H5 п. 5).
-EQUATORIAL_LAT_DEG = 10.0
+# Порог узкий намеренно: Сингапур (1.35°) в него не попадает, полдень там уже на севере.
+EQUATORIAL_LAT_DEG = 1.0
 
 
 def _get(obj, *path, default=None):
@@ -196,7 +197,7 @@ def _school_view(school: str, *, pack: dict, spirits: dict, orientation: dict,
         variants["mirror_dragon"] = mirror_dragon
         variants["mirror_flying_stars"] = mirror_flying_stars
         if mirror_dragon:
-            notes.append("青龍 = right, 白虎 = left — вариант школы")
+            notes.append("青龍 = right, 白虎 = left")
         else:
             notes.append("青龍 = left, 白虎 = right — зеркало без перестановки сторон")
 
@@ -206,7 +207,7 @@ def _school_view(school: str, *, pack: dict, spirits: dict, orientation: dict,
     facing_chart = facing
     if mirror and mirror_flying_stars and facing is not None:
         facing_chart = (facing + 180.0) % 360.0
-        notes.append("летящие звёзды считаны по оси, повёрнутой на 180° (%s°) — вариант школы"
+        notes.append("летящие звёзды считаны по оси, повёрнутой на 180° (%s°)"
                      % round(facing_chart, 1))
     if feixing_fn is None:
         chart_note = "расчёт звёзд не передан"
